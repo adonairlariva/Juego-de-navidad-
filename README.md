@@ -1,53 +1,47 @@
-# Juego de Navidad · Prototipo 0.2 (Vercel)
+# Juego de Navidad · Prototipo 0.1
 
-Esta versión adapta el prototipo 0.1 para que el cliente use el endpoint WebSocket del mismo dominio:
-- Local: `ws://localhost:8080/api/ws`
-- Vercel: `wss://tu-proyecto.vercel.app/api/ws`
+Prototipo inicial de juego 2D para navegador. Incluye menú, crear/unirse a sala con código, movimiento y presencia de jugadores por WebSocket, habitación, catálogo básico y colocación/eliminación sencilla de muebles. Guarda muebles en archivos JSON del servidor.
 
-## Despliegue en Vercel
+## Requisitos
+- Node.js instalado
+- Navegador actualizado
+- Para probar multiplayer, ambos dispositivos deben conectarse a un servidor accesible por red (esta demo local usa `localhost`).
 
-1. Descomprime este ZIP.
-2. Sube el proyecto a un repositorio GitHub (crear repo nuevo y subir todos estos archivos).
-3. En Vercel, `Add New → Project` y conecta el repositorio.
-4. Deja el framework como `Other` si Vercel pregunta. No necesita build command; el proyecto es estático más una Function en `api/ws.js`.
-5. Deploy.
-6. Abre la URL de Vercel desde dos dispositivos/navegadores y prueba Crear sala en uno y Unirse con el código en el otro.
-
-**No subas este cliente a itch.io para esta prueba de WebSocket.** Prueba primero desde la URL de Vercel, ya que el cliente se conecta al mismo dominio donde está el backend. Cuando esté funcionando, podemos separar el frontend para itch.io y cambiar la URL del WebSocket a Vercel.
-
-## Prueba local
-
-Necesitas Node.js instalado:
-
-```bash
-npm install
-npm start
-```
-
-Luego abre `http://localhost:8080` en dos pestañas o dispositivos en la misma red (para otro dispositivo, usa la IP local del PC y asegúrate de que el firewall permita el puerto 8080).
-
-## Qué incluye
-
-- Crear sala con código aleatorio
-- Unirse a sala por código
-- Hasta 2 jugadores
-- Movimiento sincronizado
-- Catálogo y colocación/rotación/eliminación de muebles
-- Controles táctiles básicos
-
-## Limitación importante de esta versión
-
-Las salas y sus datos se guardan **en la memoria de la instancia**. Vercel puede conectar cada WebSocket a una instancia distinta, y no garantiza que ambos jugadores lleguen a la misma. Por eso, esta versión sirve como prueba de despliegue/endpoint, pero el multijugador puede no sincronizar en todos los intentos. Para hacerlo fiable, la siguiente etapa es añadir un almacén y pub/sub compartido (por ejemplo Redis) para estado y mensajes entre instancias, además de reconexión automática.
-
-En Vercel, una conexión WebSocket puede cerrarse al alcanzar la duración máxima de la Function; el cliente de este prototipo aún no implementa reconexión automática.
+## Iniciar
+1. Descomprime el proyecto.
+2. Dentro de la carpeta, abre terminal.
+3. Ejecuta `npm install`.
+4. Ejecuta `npm start`.
+5. Abre `http://localhost:8080` para ver el mensaje del servidor; sirve como endpoint WebSocket. Para el juego, abre `index.html` desde navegador o usa una extensión de servidor local (por ejemplo Live Server) para servir los archivos estáticos.
+6. Para probar dos jugadores en el mismo computador, abre el cliente en dos pestañas. Usa “Crear sala” en una y el código generado en la otra.
 
 ## Controles
+- WASD / flechas: movimiento
+- Construir: catálogo
+- Seleccionar objeto y clic en el suelo: colocarlo
+- ↻ Rotar: rota el objeto seleccionado antes de colocarlo
+- Eliminar: botón y luego clic en el objeto (modo básico)
+- Esc: cancela selección/cierra catálogo
+- Móvil: botones direccionales en pantalla
 
-- WASD o flechas: mover
-- Construir: abrir catálogo
-- Elegir mueble y tocar/clicar el suelo: colocar
-- ↻ Rotar: rota antes de colocar
-- Eliminar: activa modo eliminar o elimina selección
-- Móvil: cruceta táctil
+## Catálogo
+Edita `js/catalog.js` para cambiar nombre, tamaño aproximado y color de muebles. Los sprites pixel-art definitivos aún no están integrados.
 
-Este es un prototipo, no una versión final ni un servicio público listo para producción.
+## Datos persistidos
+Las salas guardan objetos en `data/rooms/<CODIGO>.json`. El movimiento de jugadores es temporal y no se persiste. Las salas se guardan al colocar/eliminar muebles y cuando el último jugador sale.
+
+## Estado y limitaciones
+- Prototipo técnico, no una versión final.
+- Salas limitadas a 2 jugadores.
+- No hay validación robusta de colisiones ni límites de mapa al colocar objetos todavía.
+- No incluye interacción sentarse/acostarse, mascotas ni efectos de iluminación dinámica aún.
+- El cliente tiene arte provisional con Canvas.
+- El servidor WebSocket de esta versión es para pruebas; no debe exponerse públicamente sin controles de seguridad y validaciones adicionales.
+
+
+## Correcciones 0.1.1
+- Colisiones y validación de superposición entre muebles (cliente y servidor).
+- Área válida de construcción delimitada.
+- Selección y traslado de muebles existentes mediante mouse o toque.
+- Controles táctiles se ocultan mientras el catálogo está abierto.
+- Controles táctiles visibles también en orientación horizontal.

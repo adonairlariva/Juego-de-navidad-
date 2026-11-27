@@ -1,12 +1,8 @@
 {
-  "name": "juego-de-navidad-vercel-prototype",
-  "version": "0.2.0",
-  "description": "Prototype Christmas room game, local server and Vercel WebSocket function",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "vercel dev"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
-  }
+  "name":"juego-de-navidad-prototipo",
+  "version":"0.1.0",
+  "description":"Prototipo 2D browser para compartir una casa navideña",
+  "main":"server.js",
+  "scripts":{"start":"node server.js"},
+  "dependencies":{"ws":"^8.18.0"}
 }

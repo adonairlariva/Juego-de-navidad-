@@ -13,13 +13,13 @@
     <div id="joinPanel" class="hidden"><label>Código de invitación<input id="code" placeholder="Ej. ABC123" maxlength="8" autocomplete="off"></label><button id="joinConfirm" class="primary">Entrar con código</button></div>
     <div id="roomInfo" class="hidden"></div>
     <div class="settings"><button id="settingsBtn" class="secondary">⚙ Configuración</button><div id="settingsPanel" class="hidden"><label><input type="checkbox" id="gridToggle" checked> Mostrar cuadrícula al construir</label><label>Velocidad <input id="speed" type="range" min="1" max="5" value="3"></label></div></div>
-    <small>Prototipo 0.1 · Sala compartida en red local/servidor</small>
+    <small>Prototipo 0.1.1 · Sala compartida en red local/servidor</small>
   </div>
 </section>
 <section id="game" class="screen hidden">
 <header><button id="leave" class="secondary">← Salir</button><div><strong id="roomTitle">Casa navideña</strong><small id="roomCodeDisplay"></small></div><button id="buildBtn" class="primary">🪑 Construir</button></header>
 <div class="worldWrap"><canvas id="world" width="960" height="600"></canvas><div id="toast"></div>
-<div id="catalog" class="catalog hidden"><div class="catTitle">Catálogo<button id="catClose" class="secondary">✕</button></div><p>Selecciona y toca el suelo para colocar. Haz clic en un mueble para seleccionarlo y moverlo.</p><div id="items" class="items"></div><div class="catControls"><button id="rotate" class="secondary">↻ Rotar</button><button id="delete" class="danger">Eliminar seleccionado</button><button id="cancel" class="secondary">Cancelar</button></div></div>
+<div id="catalog" class="catalog hidden"><div class="catTitle">Catálogo<button id="catClose" class="secondary">✕</button></div><p>Selecciona un objeto y arrástralo o toca el lugar donde quieres colocarlo. Los muebles no pueden superponerse.</p><div id="items" class="items"></div><div class="catControls"><button id="rotate" class="secondary">↻ Rotar</button><button id="delete" class="danger">Eliminar seleccionado</button><button id="cancel" class="secondary">Cancelar</button></div></div>
 <div class="touchControls"><div class="dpad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><button id="touchInteract" class="interact">E</button></div>
 </div><footer>WASD / flechas para moverte · Construir para decorar · Esc para cancelar</footer>
 </section>
