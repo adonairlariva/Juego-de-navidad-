@@ -9,13 +9,11 @@
  function createRoom(){connect({type:"create_room",name:$("name").value.trim()||"Jugador"})}
  function joinRoom(){let code=$("code").value.trim().toUpperCase();if(!code){toast("Escribe el código de la sala");return}connect({type:"join_room",name:$("name").value.trim()||"Jugador",code})}
  function connect(payload){
-   const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
-   const wsUrl = `${wsProtocol}//${location.host}/api/ws`;
-   ws = new WebSocket(wsUrl);
+   const addr=(location.hostname||"localhost");ws=new WebSocket(`ws://${addr}:8080`);
    ws.onopen=()=>ws.send(JSON.stringify(payload));
    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
      if(m.type==="room_joined"){connected=true;roomCode=m.code;player.id=m.player.id;player.name=m.player.name;player.x=m.player.x;player.y=m.player.y;players=m.players||{};objects=m.objects||[];showGame(m.roomName);toast("Entraste a la sala "+roomCode)}
-     else if(m.type==="error"){toast(m.message||"No se pudo completar");ws.close()}
+     else if(m.type==="error"){toast(m.message||"No se pudo completar")}
      else if(m.type==="player_update"){players[m.player.id]=m.player}
      else if(m.type==="player_left"){delete players[m.id];toast("Un jugador salió")}
      else if(m.type==="world_update"){objects=m.objects;draw()}
@@ -23,23 +21,38 @@
      else if(m.type==="room_info"){roomCode=m.code;players=m.players;objects=m.objects;draw()}
    };
    ws.onclose=()=>{if(connected){connected=false;toast("Conexión perdida. La sala puede no estar sincronizada.")}};
-   ws.onerror=()=>toast("No se pudo conectar al servidor. Revisa el despliegue o inténtalo de nuevo.");
+   ws.onerror=()=>toast("No se pudo conectar. Inicia el servidor primero.");
  }
  function showGame(name){menu.classList.add("hidden");game.classList.remove("hidden");$("roomTitle").textContent=name||"Casa navideña";$("roomCodeDisplay").textContent="Código: "+roomCode;renderCatalog();draw()}
  $("create").onclick=createRoom;$("join").onclick=()=>$("joinPanel").classList.toggle("hidden");$("joinConfirm").onclick=joinRoom;
  $("settingsBtn").onclick=()=>$("settingsPanel").classList.toggle("hidden");$("gridToggle").onchange=e=>gridOn=e.target.checked;
  $("speed").oninput=e=>player.speed=1.5+Number(e.target.value)*.4;
- $("buildBtn").onclick=()=>catalog.classList.toggle("hidden");$("catClose").onclick=()=>catalog.classList.add("hidden");
- $("rotate").onclick=()=>rotation=(rotation+1)%4;$("cancel").onclick=()=>{chosen=null;deleteMode=false;renderCatalog()};
+ $("buildBtn").onclick=()=>setCatalogOpen(catalog.classList.contains("hidden"));$("catClose").onclick=()=>setCatalogOpen(false);
+ $("rotate").onclick=()=>rotation=(rotation+1)%4;$("cancel").onclick=()=>{chosen=null;deleteMode=false;setCatalogOpen(false);renderCatalog()};
  $("delete").onclick=()=>{if(chosen?.instanceId){send("object_remove",{instanceId:chosen.instanceId});chosen=null;renderCatalog()}else deleteMode=true};
  $("leave").onclick=()=>{send("leave");if(ws)ws.close();game.classList.add("hidden");menu.classList.remove("hidden");catalog.classList.add("hidden");connected=false;};
  function renderCatalog(){const holder=$("items");holder.innerHTML="";window.FURNITURE.forEach(f=>{let b=document.createElement("button");b.className="item"+(chosen?.id===f.id?" active":"");b.textContent=f.name;b.onclick=()=>{chosen={id:f.id};deleteMode=false;renderCatalog()};holder.appendChild(b)})}
  function snap(p){return{x:Math.floor(p.x/grid)*grid+grid/2,y:Math.floor(p.y/grid)*grid+grid/2}}
+ function footprint(id,rot=0){const f=FURNITURE.find(v=>v.id===id);if(!f)return{w:grid,h:grid};return{w:(rot%2?f.h:f.w)*grid,h:(rot%2?f.w:f.h)*grid}}
+ function overlaps(a,b,id,rot=0,exclude=null){
+   const A=footprint(id,rot), ax=a.x-A.w/2, ay=a.y-A.h/2;
+   return objects.some(o=>{if(o.instanceId===exclude)return false;const B=footprint(o.objectId,o.rotation||0);
+     return ax<o.x+B.w/2 && ax+A.w>o.x-B.w/2 && ay<o.y+B.h/2 && ay+A.h>o.y-B.h/2});
+ }
+ function inRoom(p,id,rot=0){const F=footprint(id,rot);return p.x-F.w/2>=258&&p.x+F.w/2<=702&&p.y-F.h/2>=201&&p.y+F.h/2<=419}
+ function setCatalogOpen(open){catalog.classList.toggle("hidden",!open);document.querySelector(".worldWrap").classList.toggle("catalog-open",open)}
  function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
- canvas.addEventListener("click",e=>{const p=snap(point(e));
-   if(deleteMode){const o=objects.find(x=>Math.abs(x.x-p.x)<grid*1.3&&Math.abs(x.y-p.y)<grid*1.3);if(o)send("object_remove",{instanceId:o.instanceId});deleteMode=false;return}
-   if(chosen){send("object_place",{objectId:chosen.id,x:p.x,y:p.y,rotation});return}
-   const near=objects.find(o=>Math.abs(o.x-p.x)<grid&&Math.abs(o.y-p.y)<grid);if(near){chosen={instanceId:near.instanceId,id:near.objectId};toast("Mueble seleccionado: puedes eliminarlo o volver a elegir uno para colocar");renderCatalog()}
+ let dragStart=null,dragMoved=false;
+ canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture?.(e.pointerId);const p=snap(point(e));
+   dragStart=p;dragMoved=false;
+   if(chosen?.instanceId){dragMoved=true;hover=p;draw();return}
+   if(!chosen&&!deleteMode){const hit=objects.find(o=>{const F=footprint(o.objectId,o.rotation||0);return Math.abs(o.x-p.x)<=F.w/2&&Math.abs(o.y-p.y)<=F.h/2});if(hit){chosen={instanceId:hit.instanceId,id:hit.objectId};dragMoved=true;hover=p;renderCatalog();draw()}}
+ });
+ canvas.addEventListener("pointermove",e=>{hover=snap(point(e));if(dragStart&&chosen?.instanceId){draw()}});
+ canvas.addEventListener("pointerup",e=>{if(!dragStart)return;const p=snap(point(e));dragStart=null;
+   if(deleteMode){const o=objects.find(x=>{const F=footprint(x.objectId,x.rotation||0);return Math.abs(x.x-p.x)<=F.w/2&&Math.abs(x.y-p.y)<=F.h/2});if(o)send("object_remove",{instanceId:o.instanceId});deleteMode=false;renderCatalog();return}
+   if(chosen?.instanceId){if(inRoom(p,chosen.id,rotation)&&!overlaps(p,objects.find(o=>o.instanceId===chosen.instanceId)?.objectId||chosen.id,chosen.id,rotation,chosen.instanceId)){send("object_move",{instanceId:chosen.instanceId,x:p.x,y:p.y,rotation});chosen=null;renderCatalog()}else toast("No puedes moverlo ahí: está fuera del área o choca con otro mueble");return}
+   if(chosen){if(!inRoom(p,chosen.id,rotation)||overlaps(p,null,chosen.id,rotation)){toast("No puedes colocar el objeto ahí: está fuera del área o se superpone");return}send("object_place",{objectId:chosen.id,x:p.x,y:p.y,rotation});return}
  });
  canvas.addEventListener("mousemove",e=>hover=snap(point(e)));
  function drawRoom(){
@@ -66,14 +79,14 @@
   if(ghost){ctx.strokeStyle="#fff";ctx.setLineDash([5,4]);ctx.strokeRect(o.x-w/2,o.y-h/2,w,h);ctx.setLineDash([])}
  }
  function drawPlayer(p,isSelf=false){ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle="#0003";ctx.beginPath();ctx.ellipse(0,10,11,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=isSelf?"#bd4e46":(p.color||"#457ca8");ctx.fillRect(-9,-3,18,15);ctx.fillStyle="#f0c9a2";ctx.beginPath();ctx.arc(0,-9,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f0f0e8";ctx.fillRect(-10,-17,20,5);ctx.fillStyle=isSelf?"#bd4e46":"#457ca8";ctx.beginPath();ctx.arc(0,-19,10,Math.PI,0);ctx.fill();ctx.fillRect(-8,-19,16,4);ctx.fillStyle="#1d3438";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(p.name,0,-28);ctx.restore()}
- function draw(){drawRoom();objects.forEach(o=>drawObject(o));if(chosen&&!chosen.instanceId&&hover)drawObject({objectId:chosen.id,x:hover.x,y:hover.y,rotation},true);Object.values(players).forEach(p=>drawPlayer(p,false));drawPlayer(player,true)}
+ function draw(){drawRoom();objects.forEach(o=>drawObject(o));if(chosen&&hover)drawObject({objectId:chosen.id,x:hover.x,y:hover.y,rotation},true);Object.values(players).forEach(p=>drawPlayer(p,false));drawPlayer(player,true)}
  let lastSend=0;
  function loop(){if(!game.classList.contains("hidden")){
    let dx=0,dy=0;if(keys.w||keys.W||keys.ArrowUp||keys.up)dy--;if(keys.s||keys.S||keys.ArrowDown||keys.down)dy++;if(keys.a||keys.A||keys.ArrowLeft||keys.left)dx--;if(keys.d||keys.D||keys.ArrowRight||keys.right)dx++;
    if(dx||dy){let l=Math.hypot(dx,dy);player.x=Math.max(16,Math.min(944,player.x+dx/l*player.speed));player.y=Math.max(75,Math.min(584,player.y+dy/l*player.speed));const now=Date.now();if(now-lastSend>50){send("move",{x:player.x,y:player.y});lastSend=now}}
    draw()
   }requestAnimationFrame(loop)}
- window.addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key==="Escape"){chosen=null;deleteMode=false;catalog.classList.add("hidden");renderCatalog()}});
+ window.addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key==="Escape"){chosen=null;deleteMode=false;setCatalogOpen(false);renderCatalog()}});
  window.addEventListener("keyup",e=>keys[e.key]=false);
  document.querySelectorAll("[data-dir]").forEach(b=>{const d=b.dataset.dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[d]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
  $("touchInteract").onclick=()=>toast("Las interacciones con muebles se incorporarán en la siguiente fase.");
