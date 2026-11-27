@@ -4,3 +4,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 #toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#14252ae8;border-radius:12px;padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:85%;text-align:center}#toast.show{opacity:1}
 .touchControls{display:none;position:absolute;bottom:24px;left:16px;right:16px;justify-content:space-between;align-items:end;pointer-events:none}.touchControls button{pointer-events:auto;opacity:.84}.dpad button{width:46px;height:46px;margin:2px;background:#edf4e5;color:#20383d;padding:0}.dpad>button{display:block;margin:0 auto}.dpad>div{display:flex}.interact{border-radius:50%;width:68px;height:68px;background:#d4a44a;color:#182e32}
 @media(max-width:700px){header{padding:8px}header button{padding:8px;font-size:.85rem}header strong{font-size:.85rem}.worldWrap{padding:0}canvas{border-radius:0}.touchControls{display:flex}.catalog{left:50%;right:auto;transform:translateX(-50%);top:6px}.catalog p{font-size:.78rem}footer{font-size:.7rem}}
+
+/* Ajustes de la versión 0.1.1: controles táctiles y construcción */
+.worldWrap.catalog-open .touchControls{display:none!important}
+@media (max-height:600px) and (orientation:landscape){
+ .touchControls{display:flex!important}
+ header{padding:4px 8px}
+ .catalog{top:6px;max-height:65vh;width:min(300px,46vw);padding:9px}
+ .worldWrap{padding:0}
+ canvas{width:100%;height:auto;max-height:calc(100vh - 54px);object-fit:contain}
+ footer{padding:3px;font-size:.68rem}
+}
