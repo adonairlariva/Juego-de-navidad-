@@ -1,47 +1,26 @@
-# Juego de Navidad · Prototipo 0.1
+# Juego de Navidad · Prototipo 0.3 (Vercel + móvil)
 
-Prototipo inicial de juego 2D para navegador. Incluye menú, crear/unirse a sala con código, movimiento y presencia de jugadores por WebSocket, habitación, catálogo básico y colocación/eliminación sencilla de muebles. Guarda muebles en archivos JSON del servidor.
+**Corrección principal:** el cliente se conecta a `wss://TU-DOMINIO/api/ws` en HTTPS y a `ws://localhost:8080/api/ws` en local. La versión 0.1.1 usaba el puerto 8080 fijo y no podía conectar al endpoint WebSocket de Vercel, por eso Crear sala dejó de funcionar si se estaba probando en la URL de Vercel.
 
-## Requisitos
-- Node.js instalado
-- Navegador actualizado
-- Para probar multiplayer, ambos dispositivos deben conectarse a un servidor accesible por red (esta demo local usa `localhost`).
+## Desplegar actualización
+1. Reemplaza los archivos del repositorio GitHub por los de este ZIP (o crea un repo nuevo).
+2. Vercel: redeploy del proyecto. Si el deployment está conectado a GitHub, el commit nuevo lo dispara automáticamente.
+3. Abre el enlace de Vercel. Actualiza la página / limpia caché si el navegador conserva JS anterior.
+4. Pulsa **Crear sala**. Debe entrar al juego y mostrar un código.
+5. En un segundo dispositivo, abre la misma URL y elige **Unirse a sala**, ingresa el código.
 
-## Iniciar
-1. Descomprime el proyecto.
-2. Dentro de la carpeta, abre terminal.
-3. Ejecuta `npm install`.
-4. Ejecuta `npm start`.
-5. Abre `http://localhost:8080` para ver el mensaje del servidor; sirve como endpoint WebSocket. Para el juego, abre `index.html` desde navegador o usa una extensión de servidor local (por ejemplo Live Server) para servir los archivos estáticos.
-6. Para probar dos jugadores en el mismo computador, abre el cliente en dos pestañas. Usa “Crear sala” en una y el código generado en la otra.
+## Local
+`npm install` y luego `npm start`; abre `http://localhost:8080`. Para testear local usa dos pestañas.
 
-## Controles
-- WASD / flechas: movimiento
-- Construir: catálogo
-- Seleccionar objeto y clic en el suelo: colocarlo
-- ↻ Rotar: rota el objeto seleccionado antes de colocarlo
-- Eliminar: botón y luego clic en el objeto (modo básico)
-- Esc: cancela selección/cierra catálogo
-- Móvil: botones direccionales en pantalla
+## Cambios 0.3
+- Conexión WebSocket por protocolo y dominio de la página (WSS en HTTPS) a `/api/ws`.
+- Mensaje de error/timeout si el endpoint no responde.
+- Colisiones validadas también en el servidor; límites de habitación.
+- Colocación, mover y eliminar muebles sincronizado en el servidor.
+- Mantiene controles touch, arrastrar muebles, y oculta el D-pad cuando el catálogo está abierto (también landscape).
 
-## Catálogo
-Edita `js/catalog.js` para cambiar nombre, tamaño aproximado y color de muebles. Los sprites pixel-art definitivos aún no están integrados.
-
-## Datos persistidos
-Las salas guardan objetos en `data/rooms/<CODIGO>.json`. El movimiento de jugadores es temporal y no se persiste. Las salas se guardan al colocar/eliminar muebles y cuando el último jugador sale.
-
-## Estado y limitaciones
-- Prototipo técnico, no una versión final.
-- Salas limitadas a 2 jugadores.
-- No hay validación robusta de colisiones ni límites de mapa al colocar objetos todavía.
-- No incluye interacción sentarse/acostarse, mascotas ni efectos de iluminación dinámica aún.
-- El cliente tiene arte provisional con Canvas.
-- El servidor WebSocket de esta versión es para pruebas; no debe exponerse públicamente sin controles de seguridad y validaciones adicionales.
-
-
-## Correcciones 0.1.1
-- Colisiones y validación de superposición entre muebles (cliente y servidor).
-- Área válida de construcción delimitada.
-- Selección y traslado de muebles existentes mediante mouse o toque.
-- Controles táctiles se ocultan mientras el catálogo está abierto.
-- Controles táctiles visibles también en orientación horizontal.
+## Limitaciones de prueba
+- Estado de salas y objetos está en memoria de cada instancia; no es persistente ni garantizado entre instancias de Vercel.
+- Las conexiones WebSocket pueden terminar por duración máxima de la Function; reconexión aún no está implementada.
+- En despliegue, revisa que Fluid Compute esté habilitado. El WebSocket endpoint de Vercel es `/api/ws`.
+- El juego es un prototipo; no usar como servicio público sin controles adicionales.
