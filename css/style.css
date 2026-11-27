@@ -9,6 +9,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .worldWrap.catalog-open .touchControls{display:none!important}
 @media (max-height:600px) and (orientation:landscape){
  .touchControls{display:flex!important}
+ .worldWrap.catalog-open .touchControls{display:none!important}
  header{padding:4px 8px}
  .catalog{top:6px;max-height:65vh;width:min(300px,46vw);padding:9px}
  .worldWrap{padding:0}
