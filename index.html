@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Juego de Navidad · Prototipo 0.1</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="menu" class="screen">
+  <div class="card">
+    <div class="snow">❄ ✦ ❄</div><h1>Juego de Navidad</h1><p>Un lugar tranquilo para compartir</p>
+    <label>Tu nombre<input id="name" maxlength="18" value="Jugador"></label>
+    <div class="menu-actions"><button id="create" class="primary">Crear sala</button><button id="join" class="secondary">Unirse a sala</button></div>
+    <div id="joinPanel" class="hidden"><label>Código de invitación<input id="code" placeholder="Ej. ABC123" maxlength="8" autocomplete="off"></label><button id="joinConfirm" class="primary">Entrar con código</button></div>
+    <div id="roomInfo" class="hidden"></div>
+    <div class="settings"><button id="settingsBtn" class="secondary">⚙ Configuración</button><div id="settingsPanel" class="hidden"><label><input type="checkbox" id="gridToggle" checked> Mostrar cuadrícula al construir</label><label>Velocidad <input id="speed" type="range" min="1" max="5" value="3"></label></div></div>
+    <small>Prototipo 0.1 · Sala compartida en red local/servidor</small>
+  </div>
+</section>
+<section id="game" class="screen hidden">
+<header><button id="leave" class="secondary">← Salir</button><div><strong id="roomTitle">Casa navideña</strong><small id="roomCodeDisplay"></small></div><button id="buildBtn" class="primary">🪑 Construir</button></header>
+<div class="worldWrap"><canvas id="world" width="960" height="600"></canvas><div id="toast"></div>
+<div id="catalog" class="catalog hidden"><div class="catTitle">Catálogo<button id="catClose" class="secondary">✕</button></div><p>Selecciona y toca el suelo para colocar. Haz clic en un mueble para seleccionarlo y moverlo.</p><div id="items" class="items"></div><div class="catControls"><button id="rotate" class="secondary">↻ Rotar</button><button id="delete" class="danger">Eliminar seleccionado</button><button id="cancel" class="secondary">Cancelar</button></div></div>
+<div class="touchControls"><div class="dpad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><button id="touchInteract" class="interact">E</button></div>
+</div><footer>WASD / flechas para moverte · Construir para decorar · Esc para cancelar</footer>
+</section>
+<script src="js/catalog.js"></script><script src="js/client.js"></script>
+</body></html>
