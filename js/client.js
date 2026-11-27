@@ -9,11 +9,18 @@
  function createRoom(){connect({type:"create_room",name:$("name").value.trim()||"Jugador"})}
  function joinRoom(){let code=$("code").value.trim().toUpperCase();if(!code){toast("Escribe el código de la sala");return}connect({type:"join_room",name:$("name").value.trim()||"Jugador",code})}
  function connect(payload){
-   const addr=(location.hostname||"localhost");ws=new WebSocket(`ws://${addr}:8080`);
+   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+   const wsUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+     ? `${protocol}//${location.host}/api/ws`
+     : `${protocol}//${location.host}/api/ws`;
+   try { if (ws && ws.readyState < 2) ws.close(); ws=new WebSocket(wsUrl); }
+   catch(err){ toast("No se pudo iniciar la conexión. Revisa el enlace del juego."); return; }
+   let gotRoomReply=false;
+   const waitReply=setTimeout(()=>{if(!gotRoomReply){toast("El servidor no respondió. Revisa que Vercel esté desplegado con la versión 0.3.");}},9000);
    ws.onopen=()=>ws.send(JSON.stringify(payload));
    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
-     if(m.type==="room_joined"){connected=true;roomCode=m.code;player.id=m.player.id;player.name=m.player.name;player.x=m.player.x;player.y=m.player.y;players=m.players||{};objects=m.objects||[];showGame(m.roomName);toast("Entraste a la sala "+roomCode)}
-     else if(m.type==="error"){toast(m.message||"No se pudo completar")}
+     if(m.type==="room_joined"){gotRoomReply=true;clearTimeout(waitReply);connected=true;roomCode=m.code;player.id=m.player.id;player.name=m.player.name;player.x=m.player.x;player.y=m.player.y;players=m.players||{};objects=m.objects||[];showGame(m.roomName);toast("Entraste a la sala "+roomCode)}
+     else if(m.type==="error"){gotRoomReply=true;clearTimeout(waitReply);toast(m.message||"No se pudo completar");ws.close()}
      else if(m.type==="player_update"){players[m.player.id]=m.player}
      else if(m.type==="player_left"){delete players[m.id];toast("Un jugador salió")}
      else if(m.type==="world_update"){objects=m.objects;draw()}
@@ -21,7 +28,7 @@
      else if(m.type==="room_info"){roomCode=m.code;players=m.players;objects=m.objects;draw()}
    };
    ws.onclose=()=>{if(connected){connected=false;toast("Conexión perdida. La sala puede no estar sincronizada.")}};
-   ws.onerror=()=>toast("No se pudo conectar. Inicia el servidor primero.");
+   ws.onerror=()=>{clearTimeout(waitReply);toast("No se pudo conectar al servidor. Revisa el despliegue de Vercel y vuelve a intentar.");};
  }
  function showGame(name){menu.classList.add("hidden");game.classList.remove("hidden");$("roomTitle").textContent=name||"Casa navideña";$("roomCodeDisplay").textContent="Código: "+roomCode;renderCatalog();draw()}
  $("create").onclick=createRoom;$("join").onclick=()=>$("joinPanel").classList.toggle("hidden");$("joinConfirm").onclick=joinRoom;
